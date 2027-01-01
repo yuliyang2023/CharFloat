@@ -1,0 +1,34 @@
+name: build-macos-x64
+on:
+  workflow_dispatch:
+jobs:
+  build-macos-x64:
+    # Intel x86_64 构建必须在 x64 宿主执行：cli.jsc 字节码与 Electron 二进制架构绑定
+    runs-on: macos-15-intel
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Check host architecture
+        run: |
+          uname -m
+          node -p "process.arch"
+          test "$(node -p process.arch)" = x64
+      - run: npm ci
+      - run: npm run check:version
+      - run: npm run typecheck
+      - run: npm run dist:mac:x64
+      - name: Verify packaged binary architecture
+        run: find release -path '*.app/Contents/MacOS/*' -type f -exec file {} +
+      - name: Check release package
+        run: node scripts/check-release-protection.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-x64
+          path: |
+            release/*/mac/*.zip
+            release/*/mac/*.zip.protection.json

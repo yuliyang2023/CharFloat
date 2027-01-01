@@ -56,6 +56,7 @@
 公开仓库不提供本地 `docs/`，平台构建以本节和实际脚本为准：
 
 - **macOS arm64**：`npm run dist:mac` 生成 `release/<版本>/mac/` 内的 ZIP 和解包应用；发布前用 `node scripts/check-release-protection.mjs <实际ZIP路径>` 核验。不能套用 Windows 引导命令。
+- **macOS x64**：`npm run dist:mac:x64` 用 `electron-builder --mac zip --x64` 显式覆盖 `build.mac.target` 的 arm64 配置（CLI 只给 `--mac --x64` 而不写 `zip` 时，配置里的 arm64 目标仍会生效）。必须在 Intel x64 宿主执行：`build:bytecode` 用本机 Electron 二进制编译，arm64 机器上跑会打出「x64 壳 + arm64 字节码」的坏包。CI 入口为 `.github/workflows/build-macos-x64.yml`（`macos-15-intel`，`workflow_dispatch`）。
 - **Windows x64 载荷**：`npm run dist:win` 先生成 `release/<版本>/win/` 内的应用 ZIP；它同时用于客户端在线更新、引导载荷和备用交付，不包含品牌配置界面。
 - **Windows 当前用户引导**：在隔离构建目录中执行 `node scripts/build-windows-bootstrap.mjs <已验证WindowsZIP> <应用源码完整SHA> <引导源码完整SHA>`，再执行 `node scripts/pack-windows-bootstrap.mjs`。输入 ZIP 必须先通过包级检查；产物为 `dist/windows-bootstrap/artifacts/CharFloat-<版本>-win-x64.exe`。脚本使用 `windows-bootstrap/assets/`，不依赖本地官网或 `docs/`。必须重新生成 stage，不能复用旧 `main.cjs`。
 - **验证与发布**：分别运行版本、导航、能力声明、类型、构建与单测门禁；Windows 引导另用完整 Electron 执行 `tests/windows-bootstrap-electron.cjs <payload.zip> <manifest.json> <新report.json>`，并单独验证 UI、外壳、普通用户路径和 Windows 实机行为。模拟测试不能代替实机；不得自动发布、覆盖正式版本或移动标签。发布需有用户授权，并记录两个源码 SHA、产物哈希与验证范围；本地诊断包和用户日志不得上传。
