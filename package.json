@@ -42,7 +42,7 @@
     "check:protection": "node scripts/check-cli-protection.mjs",
     "dist:all": "npm run build:release && npm run build:win-icon && node scripts/dist-parallel.mjs",
     "dist:mac": "npm run build:release && npm run build:win-icon && electron-builder --mac",
-    "dist:mac:x64": "npm run build:release && npm run build:win-icon && electron-builder --mac zip --x64 -c.mac.identity=null",
+    "dist:mac:x64": "npm run build:release && npm run build:win-icon && electron-builder --mac zip --x64 --publish never -c.mac.identity=null",
     "dist:win": "npm run build:release && npm run build:win-icon && electron-builder --win",
     "dist:fast": "npm run build:release && npm run build:win-icon && node scripts/dist-parallel.mjs --no-sign",
     "build:release-assets": "node scripts/build-release-assets.mjs",
