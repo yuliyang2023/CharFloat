@@ -18,6 +18,18 @@ jobs:
           uname -m
           node -p "process.arch"
           test "$(node -p process.arch)" = x64
+      - name: Generate local HTTPS certificate
+        # resources/certs/localhost.{key,crt} 被 .gitignore 的 *.key/*.crt 排除，公开仓库没有预置文件；
+        # 参数与 src/bridge/runtime.ts 的 openssl 回退一致（localhost 叶证书）。
+        run: |
+          mkdir -p resources/certs
+          openssl req -x509 -newkey rsa:2048 \
+            -keyout resources/certs/localhost.key -out resources/certs/localhost.crt \
+            -days 3650 -nodes -subj "/CN=localhost" \
+            -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" \
+            -addext "basicConstraints=critical,CA:FALSE" \
+            -addext "keyUsage=critical,digitalSignature,keyEncipherment" \
+            -addext "extendedKeyUsage=serverAuth"
       - run: npm ci
       - run: npm run check:version
       - run: npm run typecheck
