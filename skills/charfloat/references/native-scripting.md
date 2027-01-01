@@ -53,6 +53,7 @@ AI 的默认先验多是 VBA / Office.js 文档，**直接照抄会抛空指针�
 | `TextFrame.TextRange`（形状/文本框取文本） | **`undefined`**；继续 `.Font` 会抛 `Cannot read properties of undefined (reading 'Font')`，整个脚本中断（表格形状实测） | 表格 Shapes 用 `TextFrame.Characters()`；PPT 文本框实测可用 `TextFrame.TextRange`（见本仓库实现）；Word 侧未实测 |
 | `ParagraphFormat`（形状文本框段落格式） | **不存在**（反射为空成员表） | 用存在的那条路径并先只读探测；不要照抄 VBA |
 | `ws.Cells(r, c)` | **不是函数**：`ws.Cells is not a function` | 用字符串地址 `ws.Range("A1")`，或 `ws.Range("A1").Offset(r, c)` |
+| `ws.Columns(n)` / `ws.Columns("A:C")`（VBA 的 `Columns` 属性写法） | **不是函数**：`ws.Columns is not a function`（2.2.5 用户脚本实测，栈为 `原生脚本执行异常` + eval `<anonymous>`）；`Rows` 同理 | `Columns`/`Rows` 是集合属性不是方法：整列用 `ws.Range("A:C")`；单个列/行对象用 `ws.Columns.Item(n)` / `ws.Rows.Item(n)`（列宽 `ws.Columns.Item(1).Width`，见 [本仓库实现与实测](enumeration.md)）；列数用 `ws.UsedRange.Columns.Count` |
 | `AddChart2` + `SetSourceData` | **默认按行取系列**（一行一个系列），图表与预期不符 | 显式传 `PlotBy = 2`（按列），或逐个赋 `Series.Values` / `Series.XValues` |
 | `Shapes.Range([...]).Group()` | **不报错但产出损坏的分组对象**：名称错乱、`GroupItems` 不可枚举（ISS-14（本地 `docs/acceptance/2.1.0-p0p1/issues.md`）） | 不要用分组做构图；用命名前缀 + 坐标对齐替代，或先探测确认可用性 |
 | `Range("5:6").Hidden = true` | 整行隐藏**静默 no-op**（列路径正常，行为不一致，ISS-60（本地 `docs/acceptance/2.1.0-p0p1/issues.md`）） | 逐行 `sheet.Rows.Item(r).Hidden = want` 并逐行读回 |
